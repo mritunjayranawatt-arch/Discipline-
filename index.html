@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="A private daily and weekly habit tracker for your 365-day goals.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>365 — Discipline Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--panel2:#19263a;--text:#edf3fb;--muted:#9aabc0;--line:#29384d;--green:#39c98a;--blue:#75a7ff;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172944 0,#0b1220 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:auto;padding:22px 16px 56px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.logo{font-weight:900;letter-spacing:.1em;font-size:13px;color:var(--green)}.date{color:var(--muted);font-size:12px;text-align:right}
+h1{font-size:clamp(29px,6vw,44px);line-height:1.05;margin:8px 0}.sub{color:var(--muted);margin:10px 0 22px}
+.nav{display:flex;gap:8px;overflow:auto;margin:0 0 16px}.nav button{white-space:nowrap}.nav button.selected{background:var(--green);color:#082116;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:15px}.card{background:linear-gradient(145deg,#152238,#101a2a);border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:0 12px 35px #0003;min-width:0}.card h2{font-size:19px;margin:0 0 4px}.hint{font-size:13px;color:var(--muted);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px}.stat{background:var(--panel2);border-radius:12px;padding:11px}.stat b{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted)}
+.progress{height:9px;border-radius:99px;background:#26364c;overflow:hidden;margin:10px 0 14px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#8be0b6);width:0%;transition:width .2s}
+.goal{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-top:1px solid var(--line)}.goal input{appearance:none;width:23px;height:23px;flex:0 0 23px;border:1.7px solid #64768e;border-radius:7px;margin:1px 0 0;cursor:pointer;background:#0d1726}.goal input:checked{background:var(--green);border-color:var(--green)}.goal input:checked:after{content:"✓";display:block;color:#082116;text-align:center;font-weight:900;line-height:20px}.goal label{cursor:pointer;flex:1}.goal small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+button{border:1px solid var(--line);background:#20314a;color:var(--text);padding:10px 13px;border-radius:11px;font:inherit;font-weight:650;cursor:pointer}button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}button.primary{background:var(--green);color:#082116;border-color:var(--green)}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.row:last-child{border:0}.row span{color:var(--muted);text-align:right}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}.day{background:var(--panel2);border:1px solid var(--line);border-radius:9px;text-align:center;padding:8px 2px;font-size:11px;color:var(--muted)}.day b{display:block;color:var(--text);font-size:14px}.day.done{border-color:var(--green);background:#17352f}.day.today{outline:2px solid var(--blue);outline-offset:1px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calhead{text-align:center;color:var(--muted);font-size:11px;padding:4px}.calday{min-height:48px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:5px;text-align:center;font-size:12px}.calday .n{display:block}.calday .score{font-size:10px;color:var(--muted)}.calday.done{border-color:var(--green);background:#17352f}.calday.today{outline:2px solid var(--blue)}
+.full{grid-column:1/-1}.note{background:#18283b;border-left:3px solid var(--blue);padding:12px 14px;border-radius:8px;color:#c8d6e8;font-size:13px;margin-top:14px}
+.panel{display:none}.panel.active{display:block}.empty{color:var(--muted);padding:18px 0}.footer{color:var(--muted);font-size:12px;text-align:center;margin:20px 0 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e9fff4;color:#082116;padding:10px 16px;border-radius:99px;font-weight:700;box-shadow:0 6px 30px #0006;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding-top:17px}.card{padding:16px}.stats{gap:6px}.stat{padding:9px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">365 / DISCIPLINE</div><div class="date" id="todayLabel"></div></div>
+  <h1>Small choices.<br>Steady progress.</h1>
+  <p class="sub">Your private habit tracker. Tick goals each day and review your progress.</p>
+  <div class="nav" role="tablist">
+    <button class="selected" data-tab="daily">Daily</button><button data-tab="weekly">Weekly report</button><button data-tab="monthly">Monthly report</button><button data-tab="calendar">Calendar</button>
+  </div>
+
+  <section class="panel active" id="daily">
+    <div class="grid">
+      <div class="card">
+        <h2>Today's goals</h2><p class="hint" id="dayHint">Saved on this device</p>
+        <div class="stats">
+          <div class="stat"><b id="todayCount">0/7</b><span>Completed today</span></div>
+          <div class="stat"><b id="weekAvg">0%</b><span>This week's average</span></div>
+          <div class="stat"><b id="streak">0</b><span>Full-day streak</span></div>
+        </div>
+        <div class="progress"><i id="todayBar"></i></div>
+        <div id="goals"></div>
+        <div class="actions"><button class="primary" id="saveBtn">Save today's check-in</button><button id="clearBtn">Untick today</button></div>
+      </div>
+      <div class="card">
+        <h2>365-day journey</h2><p class="hint">Your personal target period</p>
+        <div class="stat"><b id="daysElapsed">0</b><span>Days since start</span></div>
+        <div class="stat" style="margin-top:9px"><b id="daysLeft">365</b><span>Days remaining</span></div>
+        <div class="progress"><i id="yearBar"></i></div>
+        <div class="row"><b>Start date</b><span id="startDate"></span></div>
+        <div class="row"><b>Target date</b><span id="targetDate"></span></div>
+        <div class="note">Natural sexual thoughts and wet dreams are not failures. Your sex life is not tracked here. This is a personal habit tracker, not a medical measure.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="weekly">
+    <div class="grid">
+      <div class="card">
+        <h2>Weekly report</h2><p class="hint" id="weekRange"></p>
+        <div class="days" id="weekDays"></div>
+        <div class="row"><b>Goals completed</b><span id="weekDone">0 / 49</span></div>
+        <div class="row"><b>Weekly completion</b><span id="weekPercent">0%</span></div>
+        <div class="row"><b>Best day</b><span id="bestDay">—</span></div>
+        <div class="row"><b>Full days</b><span id="fullDays">0 of 7</span></div>
+        <div class="actions"><button id="prevWeek">← Previous</button><button id="thisWeek">This week</button><button id="nextWeek">Next →</button></div>
+      </div>
+      <div class="card">
+        <h2>Weekly reflection</h2><p class="hint">Optional notes for this week</p>
+        <textarea id="weekNote" rows="6" style="width:100%;resize:vertical;background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit" placeholder="What went well? What would you like to improve?"></textarea>
+        <div class="actions"><button class="primary" id="saveNote">Save reflection</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="monthly">
+    <div class="grid">
+      <div class="card">
+        <h2>Monthly report</h2><p class="hint" id="monthLabel"></p>
+        <div class="stats"><div class="stat"><b id="monthDone">0</b><span>Goals completed</span></div><div class="stat"><b id="monthRate">0%</b><span>Completion</span></div><div class="stat"><b id="monthFull">0</b><span>Full days</span></div></div>
+        <div class="progress"><i id="monthBar"></i></div>
+        <div class="actions"><button id="prevMonth">← Previous</button><button id="thisMonth">This month</button><button id="nextMonth">Next →</button></div>
+      </div>
+      <div class="card"><h2>Monthly reflection</h2><p class="hint">A short review of your month</p><textarea id="monthNote" rows="6" style="width:100%;resize:vertical;background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit" placeholder="What changed this month?"></textarea><div class="actions"><button class="primary" id="saveMonthNote">Save reflection</button></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="calendar">
+    <div class="card">
+      <h2>Progress calendar</h2><p class="hint" id="calLabel"></p>
+      <div class="actions" style="margin:0 0 12px"><button id="prevCal">← Previous month</button><button id="thisCal">This month</button><button id="nextCal">Next month →</button></div>
+      <div class="calendar" id="calendarGrid"></div>
+      <p class="hint" style="margin-top:12px">Green = all 7 goals completed. The number shows completed goals for that date. Blue outline = today.</p>
+    </div>
+  </section>
+
+  <section class="card full" style="margin-top:15px">
+    <h2>Data & settings</h2><p class="hint">Your entries stay in this browser on this device. Export a backup regularly.</p>
+    <div class="actions"><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="resetBtn">Reset all data</button><input id="fileInput" type="file" accept="application/json" hidden></div>
+  </section>
+  <p class="footer">Private by default · Data stored on this device · Add to home screen after publishing over HTTPS</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const GOALS=[
+ ["No masturbation","Your personal goal"],
+ ["No pornography","Avoid pornographic websites and videos"],
+ ["No explicit-content browsing","Avoid intentional browsing of triggering content"],
+ ["Exercise","Aim for 4–5 days this week"],
+ ["Sleep 7–9 hours","Prioritise consistent, restorative sleep"],
+ ["Balanced nutrition","Eat regular, varied and nourishing meals"],
+ ["One productive personal goal","Complete one meaningful task"]
+];
+const STORE="discipline365_pwa_v2";
+const START=new Date(2026,11,23);const TARGET=new Date(2027,11,23);
+let db={entries:{},weekNotes:{},monthNotes:{}},weekOffset=0,monthOffset=0,calOffset=0;
+try{const x=JSON.parse(localStorage.getItem(STORE)||"{}");db={...db,...x,entries:x.entries||{},weekNotes:x.weekNotes||{},monthNotes:x.monthNotes||{}}}catch(e){}
+const $=id=>document.getElementById(id),today=new Date(),todayKey=key(today);
+function key(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function dateFrom(k){const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)}
+function fmt(d,opt={day:"numeric",month:"short",year:"numeric"}){return d.toLocaleDateString(undefined,opt)}
+function monday(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x}
+function vals(k){return db.entries[k]||Array(7).fill(false)}
+function count(k){return vals(k).filter(Boolean).length}
+function persist(){localStorage.setItem(STORE,JSON.stringify(db))}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+function renderGoals(){let a=vals(todayKey);$("goals").innerHTML=GOALS.map((g,i)=>`<div class="goal"><input type="checkbox" id="goal${i}" ${a[i]?"checked":""}><label for="goal${i}">${g[0]}<small>${g[1]}</small></label></div>`).join("");GOALS.forEach((g,i)=>$("goal"+i).onchange=()=>{let n=vals(todayKey).slice();n[i]=$("goal"+i).checked;db.entries[todayKey]=n;persist();renderAll()})}
+function weekKeys(offset=0){let s=monday(today);s.setDate(s.getDate()+offset*7);return Array.from({length:7},(_,i)=>{let d=new Date(s);d.setDate(d.getDate()+i);return key(d)})}
+function renderDaily(){let n=count(todayKey);$("todayCount").textContent=n+"/7";$("todayBar").style.width=n/7*100+"%";$("dayHint").textContent="Today · "+todayKey;$("todayLabel").textContent=fmt(today,{weekday:"long",day:"numeric",month:"long",year:"numeric"});let ks=weekKeys(0),total=ks.reduce((a,k)=>a+count(k),0);$("weekAvg").textContent=Math.round(total/49*100)+"%";let st=0,d=new Date(today);while(count(key(d))===7){st++;d.setDate(d.getDate()-1)}$("streak").textContent=st;let elapsed=Math.max(0,Math.min(365,Math.floor((new Date(today.getFullYear(),today.getMonth(),today.getDate())-START)/86400000)+1));$("daysElapsed").textContent=elapsed;$("daysLeft").textContent=Math.max(0,365-elapsed);$("yearBar").style.width=elapsed/365*100+"%";$("startDate").textContent=fmt(START);$("targetDate").textContent=fmt(TARGET)}
+function renderWeek(){let ks=weekKeys(weekOffset),s=dateFrom(ks[0]),e=dateFrom(ks[6]),total=0,full=0,best=-1,bestName="—";ks.forEach((k,i)=>{let n=count(k);total+=n;if(n===7)full++;if(n>best){best=n;bestName=fmt(dateFrom(k),{weekday:"short"})+" ("+n+"/7)"}});$("weekRange").textContent=fmt(s)+" – "+fmt(e);$("weekDays").innerHTML=ks.map((k,i)=>`<div class="day ${count(k)===7?"done":""} ${k===todayKey?"today":""}">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]}<b>${count(k)}/7</b></div>`).join("");$("weekDone").textContent=total+" / 49";$("weekPercent").textContent=Math.round(total/49*100)+"%";$("bestDay").textContent=total?bestName:"—";$("fullDays").textContent=full+" of 7";$("weekNote").value=db.weekNotes[key(s)]||"";$("prevWeek").disabled=weekOffset<=-104;$("nextWeek").disabled=weekOffset>=0}
+function renderMonth(){let d=new Date(today.getFullYear(),today.getMonth()+monthOffset,1),y=d.getFullYear(),m=d.getMonth(),days=new Date(y,m+1,0).getDate(),total=0,full=0;for(let i=1;i<=days;i++){let n=count(key(new Date(y,m,i)));total+=n;if(n===7)full++}let max=days*7;$("monthLabel").textContent=fmt(d,{month:"long",year:"numeric"});$("monthDone").textContent=total;$("monthRate").textContent=Math.round(total/max*100)+"%";$("monthFull").textContent=full;$("monthBar").style.width=total/max*100+"%";$("monthNote").value=db.monthNotes[`${y}-${String(m+1).padStart(2,"0")}`]||"";$("prevMonth").disabled=monthOffset<=-24;$("nextMonth").disabled=monthOffset>=0}
+function renderCalendar(){let d=new Date(today.getFullYear(),today.getMonth()+calOffset,1),y=d.getFullYear(),m=d.getMonth(),first=(d.getDay()+6)%7,days=new Date(y,m+1,0).getDate();$("calLabel").textContent=fmt(d,{month:"long",year:"numeric"});let html=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="calhead">${x}</div>`).join("");for(let i=0;i<first;i++)html+="<div></div>";for(let day=1;day<=days;day++){let k=key(new Date(y,m,day)),n=count(k);html+=`<div class="calday ${n===7?"done":""} ${k===todayKey?"today":""}"><span class="n">${day}</span><span class="score">${n}/7</span></div>`}$("calendarGrid").innerHTML=html;$("prevCal").disabled=calOffset<=-24;$("nextCal").disabled=calOffset>=0}
+function renderAll(){renderDaily();renderWeek();renderMonth();renderCalendar()}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("selected",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))});
+$("saveBtn").onclick=()=>{persist();toast("Today's check-in saved")};$("clearBtn").onclick=()=>{if(confirm("Untick all of today's goals?")){db.entries[todayKey]=Array(7).fill(false);persist();renderGoals();renderAll();toast("Today's goals cleared")}};
+$("prevWeek").onclick=()=>{weekOffset--;renderWeek()};$("nextWeek").onclick=()=>{weekOffset=Math.min(0,weekOffset+1);renderWeek()};$("thisWeek").onclick=()=>{weekOffset=0;renderWeek()};
+$("saveNote").onclick=()=>{let s=weekKeys(weekOffset)[0];db.weekNotes[s]=$("weekNote").value;persist();toast("Weekly reflection saved")};
+$("prevMonth").onclick=()=>{monthOffset--;renderMonth()};$("nextMonth").onclick=()=>{monthOffset=Math.min(0,monthOffset+1);renderMonth()};$("thisMonth").onclick=()=>{monthOffset=0;renderMonth()};
+$("saveMonthNote").onclick=()=>{let d=new Date(today.getFullYear(),today.getMonth()+monthOffset,1),k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;db.monthNotes[k]=$("monthNote").value;persist();toast("Monthly reflection saved")};
+$("prevCal").onclick=()=>{calOffset--;renderCalendar()};$("nextCal").onclick=()=>{calOffset=Math.min(0,calOffset+1);renderCalendar()};$("thisCal").onclick=()=>{calOffset=0;renderCalendar()};
+$("exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify({app:"Discipline365",version:2,exportedAt:new Date().toISOString(),...db},null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="discipline365-backup.json";a.click();URL.revokeObjectURL(a.href);toast("Backup downloaded")};
+$("importBtn").onclick=()=>$("fileInput").click();$("fileInput").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let x=JSON.parse(await f.text());if(!x.entries||typeof x.entries!=="object")throw Error();db={entries:x.entries,weekNotes:x.weekNotes||{},monthNotes:x.monthNotes||{}};persist();renderAll();renderGoals();toast("Backup restored")}catch(err){alert("That backup file could not be read.")}e.target.value=""};
+$("resetBtn").onclick=()=>{if(confirm("Permanently clear all tracker entries and reflections on this device? Export a backup first if needed.")){db={entries:{},weekNotes:{},monthNotes:{}};persist();renderGoals();renderAll();toast("All tracker data cleared")}};
+renderGoals();renderAll();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "365 Discipline Tracker",
+  "short_name": "Discipline 365",
+  "description": "Daily goals, weekly reports, monthly reports and a 365-day habit calendar.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
